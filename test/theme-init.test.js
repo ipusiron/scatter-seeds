@@ -49,3 +49,17 @@ test('index.html loads theme-init.js synchronously in <head> after style.css', (
   assert.ok(head.indexOf('style.css') < head.indexOf('theme-init.js'));
   assert.ok(head.indexOf('theme-init.js') < head.indexOf('app.js'));
 });
+
+test('Invalid saved languages fall back to the browser and valid URL choices take precedence', () => {
+  const source = read('app.js');
+  const setup = source.slice(source.indexOf('const langParam ='), source.indexOf('// theme-init.js'));
+  const pick = (saved, language, search = '') => vm.runInNewContext(setup + '\nlanguage;', {
+    stored: () => saved, URLSearchParams, location: { search }, navigator: { language }
+  });
+  for (const invalid of ['unsupported', 'constructor', 'en-US', null]) {
+    assert.equal(pick(invalid, 'ja-JP'), 'ja');
+    assert.equal(pick(invalid, 'en-US'), 'en');
+  }
+  assert.equal(pick('ja', 'en-US', '?lang=unknown'), 'ja');
+  assert.equal(pick('ja', 'ja-JP', '?lang=en'), 'en');
+});
