@@ -205,7 +205,11 @@
         'Compare every word with the original paper. This tool does not handle the 25th passphrase; store it separately.',
       splitAction: 'Split', clear: 'Clear all', printAction: 'Print certificates', printInstructions: 'Also print an instruction page',
       printWarning: '⚠ Check printer memory, the print queue and cloud sync of saved PDFs.',
-      thresholdHint: (lost, stolen) => `You may lose ${lost} shares and still restore. Up to ${stolen} stolen shares reveal nothing.`,
+      thresholdHint: (lost, stolen) => {
+        const count = lost === 1 ? '1 share' : lost + ' shares';
+        const privacy = stolen === 1 ? '1 stolen share reveals nothing.' : 'Up to ' + stolen + ' stolen shares reveal nothing.';
+        return 'You may lose ' + count + ' and still recover the secret. ' + privacy;
+      },
       thresholdAll: '⚠ Losing even one share prevents restoration.',
       noRandom: 'Secure randomness is unavailable. Splitting is disabled.',
       invalidSecret: 'Enter a secret of 1–256 bytes.', invalidHex: 'Enter an even number of hexadecimal digits (0–9, A–F).',

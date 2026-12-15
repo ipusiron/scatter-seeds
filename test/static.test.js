@@ -47,3 +47,11 @@ test('G: product copy avoids prohibited guarantees and stock wording', () => {
     assert.doesNotMatch(read(file), /照合|突き合わせ|効く|走る|絶対に安全|完全に安全/, file);
   }
 });
+
+test('The English loss and exposure counts agree independently with their nouns and verbs', () => {
+  const { thresholdHint } = require('../messages.js').en;
+  assert.equal(thresholdHint(1, 1), 'You may lose 1 share and still recover the secret. 1 stolen share reveals nothing.');
+  assert.match(thresholdHint(1, 2), /1 share and .*2 stolen shares reveal nothing/);
+  assert.match(thresholdHint(2, 1), /2 shares and .*1 stolen share reveals nothing/);
+  assert.match(thresholdHint(0, 2), /0 shares and .*2 stolen shares reveal nothing/);
+});
